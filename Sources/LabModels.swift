@@ -38,7 +38,7 @@ struct LabTrack {
             }
         }
         h1 = (h1 ^ UInt64(samples.count)) &* p1
-        h1 = (h1 ^ UInt64(bitPattern: Int64(totalDist * 1000.0).rounded())) &* p1
+        h1 = (h1 ^ UInt64(bitPattern: Int64((totalDist * 1000.0).rounded()))) &* p1
         return String(format: "%016llx-%016llx", h1, h2)
     }
 }
