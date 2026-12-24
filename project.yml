@@ -1,0 +1,56 @@
+name: ReplayLab
+options:
+  bundleIdPrefix: com.zhudong
+  deploymentTarget:
+    iOS: "27.0"
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    majorVersion: 7.1.0
+targets:
+  ReplayLab:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    resources:
+      - Resources/demo.gpx
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+    settings:
+      base:
+        SWIFT_VERSION: 6.0
+        IPHONEOS_DEPLOYMENT_TARGET: 27.0
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: 回溯动画实验室
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: GPX 轨迹
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.topografix.gpx
+              - public.xml
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.topografix.gpx
+            UTTypeDescription: GPS Exchange Format
+            UTTypeConformsTo:
+              - public.xml
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - gpx
+              public.mime-type:
+                - application/gpx+xml
+schemes:
+  ReplayLab:
+    build:
+      targets:
+        ReplayLab: all
+    run:
+      config: Debug
+    archive:
+      config: Release
