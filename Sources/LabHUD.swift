@@ -554,7 +554,7 @@ private struct SummaryCard: View {
     var body: some View {
         let t = frame.theme
         guard frame.summary > 0 else { return AnyView(EmptyView()) }
-        let pop = HUDSpring.value(frame: Double(frame.summary * 30), damping: 14, stiffness: 160, mass: 0.8)
+        let pop = HUDSpring.value(frame: frame.summary * 30, damping: 14, stiffness: 160, mass: 0.8)
         let mm = frame.tripSecondsTotal / 60
         let items = [
             (l: "全程", v: String(format: "%.1f", frame.routeKM), u: "KM"),
@@ -573,7 +573,8 @@ private struct SummaryCard: View {
                 .foregroundStyle(HUDColor.accent(t))
                 HStack(spacing: 10 * s) {
                     ForEach([0, 1, 2], id: \.self) { i in
-                        let k = HUDSpring.value(frame: Double(frame.summary * 30 - 6 - i * 5),
+                        let delay = 6.0 + Double(i) * 5.0
+                        let k = HUDSpring.value(frame: frame.summary * 30 - delay,
                                                 damping: 13, stiffness: 180, mass: 0.6)
                         VStack(alignment: .leading, spacing: 4 * s) {
                             Text(items[i].l)
