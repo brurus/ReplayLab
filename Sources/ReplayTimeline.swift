@@ -425,7 +425,7 @@ final class ReplayTimeline {
             let end = p * (km + flowLen * 0.5)
             let a = max(0, end - flowLen)
             let b = min(km, end)
-            if b - a > 20 { segs.append(contentsOf: track.coordsIn(fromKm: a, toKm: b)) }
+            if b - a > 20 { segs.append(contentsOf: track.coordsIn(fromM: a, toM: b)) }
         }
         return segs
     }
@@ -543,7 +543,7 @@ final class ReplayTimeline {
 extension LabTrack {
     /// 里程区间 [from, to]（米）内的精确折线（对应 turf.lineSliceAlong）：
     /// 首尾端点在样本间按里程线性插值，断口处不跨段拉直线。
-    func coordsIn(fromKm from: Double, toKm to: Double) -> [[CLLocationCoordinate2D]] {
+    func coordsIn(fromM from: Double, toM to: Double) -> [[CLLocationCoordinate2D]] {
         guard to > from, samples.count >= 2 else { return [] }
         let n = samples.count
 

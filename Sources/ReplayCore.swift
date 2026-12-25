@@ -107,7 +107,7 @@ final class ReplayCore: NSObject, ObservableObject {
                                   dynamics: dynamics, aspect: aspect)
     }
 
-    func setAspect(_ a: HUDAspect) { aspect = a; rebuildTimeline(); seek(timeProgress) }
+    func setAspect(_ a: HUDAspect) { aspect = a; fitCache = nil; rebuildTimeline(); seek(timeProgress) }
 
     func detach() {
         displayLink?.invalidate(); displayLink = nil
@@ -252,12 +252,12 @@ final class ReplayCore: NSObject, ObservableObject {
             if doneM - c.km < 0.5 && p < 1 {
                 done = c.segs   // 位移 <0.5m 不重切片（head 点仍由 GeoJSONFactory.trace 逐帧补到车头）
             } else {
-                let extra = t.coordsIn(fromKm: c.km / 1000, toKm: doneM / 1000)
+                let extra = t.coordsIn(fromM: c.km, toM: doneM)
                 done = Self.mergeDone(c.segs, extra)
                 doneCache = (sig, doneM, done)
             }
         } else {
-            done = t.coordsIn(fromKm: 0, toKm: doneM / 1000)
+            done = t.coordsIn(fromM: 0, toM: doneM)
             doneCache = (sig, doneM, done)
         }
 

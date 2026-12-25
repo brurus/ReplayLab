@@ -120,9 +120,20 @@ enum HUDShadow {
         let color: Color
     }
     static func parse(_ css: String, s: CGFloat) -> [Layer] {
+        // 只按括号外逗号切分，避免 rgba(30,50,80,0.18) 内部逗号把颜色切碎
+        var parts: [String] = []
+        var depth = 0
+        var cur = ""
+        for ch in css {
+            if ch == "(" { depth += 1; cur.append(ch) }
+            else if ch == ")" { depth = max(0, depth - 1); cur.append(ch) }
+            else if ch == "," && depth == 0 { parts.append(cur); cur = "" }
+            else { cur.append(ch) }
+        }
+        if !cur.isEmpty { parts.append(cur) }
         var out: [Layer] = []
-        for raw in css.split(separator: ",") {
-            let str = String(raw).trimmingCharacters(in: .whitespaces)
+        for raw in parts {
+            let str = raw.trimmingCharacters(in: .whitespaces)
             var color: Color = .black.opacity(0.5)
             var head = str
             if let r = str.range(of: "rgba?\\([^)]*\\)", options: .regularExpression) {
@@ -543,7 +554,7 @@ private struct SummaryCard: View {
     var body: some View {
         let t = frame.theme
         guard frame.summary > 0 else { return AnyView(EmptyView()) }
-        let pop = HUDSpring.value(frame: Double(frame.frame - Int(frame.summary * 30)), damping: 14, stiffness: 160, mass: 0.8)
+        let pop = HUDSpring.value(frame: Double(frame.summary * 30), damping: 14, stiffness: 160, mass: 0.8)
         let mm = frame.tripSecondsTotal / 60
         let items = [
             (l: "全程", v: String(format: "%.1f", frame.routeKM), u: "KM"),
@@ -562,7 +573,7 @@ private struct SummaryCard: View {
                 .foregroundStyle(HUDColor.accent(t))
                 HStack(spacing: 10 * s) {
                     ForEach([0, 1, 2], id: \.self) { i in
-                        let k = HUDSpring.value(frame: Double(frame.frame - Int(frame.summary * 30) - 6 - i * 5),
+                        let k = HUDSpring.value(frame: Double(frame.summary * 30 - 6 - i * 5),
                                                 damping: 13, stiffness: 180, mass: 0.6)
                         VStack(alignment: .leading, spacing: 4 * s) {
                             Text(items[i].l)
